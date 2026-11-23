@@ -11,7 +11,7 @@ const ORG = (() => { const w = {}; new Function('window', fs.readFileSync(path.j
 const BASE = ORG.urls.tools.replace(/\/?$/, '/');
 const SITE = ORG.site;
 
-const ORDER = ['navigator', 'states', 'ndcredit', 'qcd', 'stock', 'bunching', 'daf', 'bequest', 'beneficiary', 'intent', 'estate', 'lifeincome', 'matching', 'monthly', 'deadlines'];
+const ORDER = ['navigator', 'states', 'ndcredit', 'qcd', 'stock', 'bunching', 'daf', 'bequest', 'beneficiary', 'intent', 'estate', 'lifeincome', 'endowment', 'matching', 'monthly', 'deadlines'];
 const STAFF = ['acknowledgments'];
 const BLURB = {
   navigator: 'Seven questions that point a visitor to the right giving method, with reasons, links, and questions for their advisor. Built for the top of the Support page.',
@@ -26,6 +26,7 @@ const BLURB = {
   intent: 'The “I’ve included the Library in my plans” form. Embeds a DonorPerfect form when configured; otherwise a pre-filled email.',
   estate: 'Federal estate tax exposure, how a charitable bequest changes it, and a flag for the 18 states with their own death taxes.',
   lifeincome: 'Educational illustrations of a gift annuity, unitrust, and annuity trust using ACGA rates and the current §7520 rate.',
+  endowment: 'Size a permanent endowment at a ' + +(ORG.endowment.drawRate * 100).toFixed(2) + '% draw, or a spend-down fund over a chosen number of years — starting from the program’s annual cost or from the gift, with a year-by-year schedule and a side-by-side of both.',
   matching: 'What a gift becomes with an employer match, and how to claim it.',
   monthly: 'A slider that turns a monthly amount into yearly and multi-year impact and links to the monthly giving form.',
   deadlines: 'Pick a gift type and see when it counts, the start-by date for this year, and what to do — checks, stock, QCDs, DAFs, wires, property.',

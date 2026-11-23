@@ -58,6 +58,15 @@ window.TRPL_ORG = {
     giveUrl: ''                   // optional dedicated giving page for endowment gifts
   },
 
+  /* Endowment sizing assumptions (the endowment calculator). These are
+   * Foundation policy and planning assumptions, not tax figures: confirm the
+   * draw rate against the board-approved spending policy with finance.
+   * drawRate: share of a permanent endowment paid out each year.
+   * spendDownReturn / costGrowth: defaults for a fund spent over a set number
+   * of years — what the unspent balance earns, and how fast program costs rise.
+   * Donors can change all three in the tool. */
+  endowment: { drawRate: 0.04, spendDownReturn: 0.04, costGrowth: 0.03 },
+
   urls: {
     home: 'https://www.trlibrary.com/',
     support: 'https://www.trlibrary.com/support',

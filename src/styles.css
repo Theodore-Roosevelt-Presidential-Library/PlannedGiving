@@ -145,9 +145,10 @@
 .trpl-gt .trpl-cta .trpl-btn:hover { background: var(--trpl-sand); border-color: var(--trpl-sand); }
 
 /* ---- misc ------------------------------------------------------------ */
-.trpl-gt .trpl-advisor { background: var(--trpl-panel-strong); border-radius: var(--trpl-radius-lg); padding: 14px 18px; }
-.trpl-gt .trpl-advisor summary { cursor: pointer; font-family: var(--trpl-font-display); text-transform: uppercase; font-size: 20px; letter-spacing: .02em; color: var(--trpl-ink); list-style-position: outside; }
+.trpl-gt .trpl-advisor, .trpl-gt .trpl-schedule { background: var(--trpl-panel-strong); border-radius: var(--trpl-radius-lg); padding: 14px 18px; }
+.trpl-gt .trpl-advisor summary, .trpl-gt .trpl-schedule summary { cursor: pointer; font-family: var(--trpl-font-display); text-transform: uppercase; font-size: 20px; letter-spacing: .02em; color: var(--trpl-ink); list-style-position: outside; }
 .trpl-gt .trpl-advisor .trpl-list { margin-top: 12px; }
+.trpl-gt .trpl-schedule .trpl-tablewrap { margin-top: 12px; background: var(--trpl-bg, #fff); }
 .trpl-gt .trpl-disclaimer { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--trpl-line); font-family: var(--trpl-font-ui); font-size: 13px; line-height: 1.5; color: var(--trpl-muted); }
 .trpl-gt .trpl-disclaimer p { margin: 0 0 8px; } .trpl-gt .trpl-fine { font-size: 12px; }
 .trpl-gt .trpl-contact { font-family: var(--trpl-font-ui); font-size: 14px; color: var(--trpl-muted); margin: 0; }

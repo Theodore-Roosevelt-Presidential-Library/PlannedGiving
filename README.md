@@ -20,6 +20,7 @@ Every tool is one `<script>` tag. No framework, no build step on the host page, 
 | Letter of intent | `dist/intent.js` | "I've included the Library" — embeds a DonorPerfect form, or a pre-filled email. |
 | Estate tax estimator | `dist/estate.js` | Federal exposure, effect of a charitable bequest, state death-tax flags. |
 | Life-income illustrator | `dist/lifeincome.js` | Educational CGA / CRUT / CRAT illustrations (ACGA rates, §7520 rate). |
+| Endowment sizing calculator | `dist/endowment.js` | Permanent endowment at a set draw (4% default) or a spend-down fund over N years, from the program cost or the gift; year-by-year schedule. |
 | Matching gift impact | `dist/matching.js` | Gift × match ratio, how to claim. |
 | Monthly giving calculator | `dist/monthly.js` | Monthly → yearly / multi-year impact, links to the monthly form. |
 | Year-end deadlines | `dist/deadlines.js` | When each gift type counts, start-by dates, what to do. |
@@ -49,7 +50,7 @@ Tools cross-link to one another (the Navigator points to calculators, the ND cre
 | deadlines | `/support/tools/deadlines` | `support/tools/deadlines/` |
 | acknowledgments (staff) | not published on trlibrary.com | `support/tools/acknowledgments/` |
 | ndcredit | `/support/tools/ndcredit` | `support/tools/ndcredit/` |
-| qcd, stock, bunching, daf, bequest, beneficiary, intent, estate, lifeincome, matching, monthly | `/support/tools/<name>` | `support/tools/<name>/` |
+| qcd, stock, bunching, daf, bequest, beneficiary, intent, estate, lifeincome, endowment, matching, monthly | `/support/tools/<name>` | `support/tools/<name>/` |
 
 This repo publishes the same structure, so `givingtools.labs.trlibrary.com/support/tools/qcd` and `www.trlibrary.com/support/tools/qcd` are the same page on two hosts. Pages on this site pass `data-tool-base="../"` so links stay local; embeds on trlibrary.com use the config default and never leave the main site. Each tool also has a chrome-free page for iframes at `support/tools/<name>/embed`. See [docs/DRUPAL.md](docs/DRUPAL.md) for the Drupal recipe.
 

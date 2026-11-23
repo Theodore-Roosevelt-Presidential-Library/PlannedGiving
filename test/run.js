@@ -51,6 +51,22 @@ eq('PV annuity 7,000 @5.4% x 12y', GT.pvAnnuity(7000, 0.054, 12), 7000 * (1 - Ma
   eq('RMD at 73 on 500k', 500000 / T.uniformLifetime[73], 18867.92, 0.01);
 }
 
+// --- Endowment sizing --------------------------------------------------------
+{
+  const d = ctx.window.TRPL_ORG.endowment.drawRate;
+  eq('perpetual: $50k/yr at 4% draw needs $1.25M', 50000 / d, 1250000, 0);
+  eq('spend-down factor, no growth no return = years', GT.spendDownFactor(10, 0, 0), 10, 1e-9);
+  eq('spend-down factor, return = growth = years', GT.spendDownFactor(10, 0.04, 0.04), 10, 1e-9);
+  // 10 years, 4% return, flat cost: annuity-due factor = 1 + (1 - 1.04^-9)/0.04 = 8.435332
+  eq('spend-down factor 10y, 4% return, flat', GT.spendDownFactor(10, 0.04, 0), 8.435332, 1e-5);
+  // $50k/yr rising 3%, 4% return, 10 years: sum (1.03/1.04)^k, k=0..9 = 9.578218
+  eq('spend-down factor 10y, 4% return, 3% growth', GT.spendDownFactor(10, 0.04, 0.03), 9.578218, 1e-5);
+  const rows = GT.spendDownSchedule(500000, 10, 0.04, 0.03);
+  eq('spend-down schedule ends at zero', rows[9].end, 0, 0.01);
+  eq('spend-down first payout = gift / factor', rows[0].payout, 500000 / 9.578218, 0.5);
+  eq('spend-down last payout grows 3%/yr', rows[9].payout / rows[0].payout, Math.pow(1.03, 9), 1e-9);
+}
+
 // --- Stock scenario ---------------------------------------------------------
 {
   const fmv = 25000, basis = 8000, cg = 0.15;

@@ -18,6 +18,7 @@ The tools are designed to live on the main site at **`/support/tools/<name>`**, 
 | `/support/tools/intent` | Tell us about your legacy gift | `intent` |
 | `/support/tools/estate` | Will your estate owe tax? | `estate` |
 | `/support/tools/lifeincome` | Gifts that pay you income | `lifeincome` |
+| `/support/tools/endowment` | Size an endowment | `endowment` |
 | `/support/tools/matching` | Double your gift with an employer match | `matching` |
 | `/support/tools/monthly` | Small monthly gifts, big yearly impact | `monthly` |
 | `/support/tools/deadlines` | When to give so it counts this year | `deadlines` |

@@ -138,6 +138,25 @@
   function nonItemizerDeduction(cashGifts, status) { return Math.min(cashGifts || 0, T().charitable.nonItemizer[status] || 0); }
   function lifeExpectancy(age) { return interp(T().lifeExpectancy, age); }
   function pvAnnuity(payment, rate, years) { if (rate === 0) return payment * years; return payment * (1 - Math.pow(1 + rate, -years)) / rate; }
+  /* Endowment sizing. Perpetual: the fund pays drawRate × balance each year.
+   * Spend-down: payouts at the start of each of `years` years, the first one
+   * right away, each payout rising by `growth`, the unspent balance earning
+   * `ret`; the fund reaches zero with the last payout. The factor is the gift
+   * needed per $1 of first-year support. */
+  function spendDownFactor(years, ret, growth) {
+    var q = (1 + (growth || 0)) / (1 + (ret || 0)), f = 0;
+    for (var k = 0; k < years; k++) f += Math.pow(q, k);
+    return f;
+  }
+  function spendDownSchedule(gift, years, ret, growth) {
+    var first = gift / spendDownFactor(years, ret, growth), bal = gift, rows = [];
+    for (var k = 0; k < years; k++) {
+      var start = bal, pay = first * Math.pow(1 + (growth || 0), k), earn = (start - pay) * (ret || 0);
+      bal = start - pay + earn;
+      rows.push({ year: k + 1, start: start, payout: pay, earnings: earn, end: Math.abs(bal) < 0.005 ? 0 : bal });
+    }
+    return rows;
+  }
 
   /* ---------------------------------------------------------------------- */
   /* Form controls. Each returns {el, get(), set()} and calls onChange.      */
@@ -340,7 +359,7 @@
     h: h, brandify: brandify, append: append, clear: clear, num: num, money: money, pct: pct, clamp: clamp, interp: interp,
     T: T, ORG: ORG, marginalRate: marginalRate, ltcgRate: ltcgRate, deductionRate: deductionRate, stdDeduction: stdDeduction,
     seniorBonus: seniorBonus, saltAllowed: saltAllowed, charitableAfterFloor: charitableAfterFloor, nonItemizerDeduction: nonItemizerDeduction,
-    lifeExpectancy: lifeExpectancy, pvAnnuity: pvAnnuity,
+    lifeExpectancy: lifeExpectancy, pvAnnuity: pvAnnuity, spendDownFactor: spendDownFactor, spendDownSchedule: spendDownSchedule,
     field: field, moneyInput: moneyInput, numberInput: numberInput, percentInput: percentInput, select: select, radios: radios, checks: checks, checkbox: checkbox,
     FILING: FILING, BRACKETS: BRACKETS,
     stat: stat, bars: bars, callout: callout, section: section, list: list, li: li, button: button, linkBtn: linkBtn, copyButton: copyButton,
