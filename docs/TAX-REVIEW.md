@@ -15,7 +15,9 @@ A GitHub Action (`.github/workflows/tax-review.yml`) opens an issue with this ch
 
 ## Checklist
 
-Update each value in `src/tax-data.js`, then bump `taxYear`, `lastReviewed`, and `reviewDue`.
+**Fall (planning year):** put next year's changed figures in `window.TRPL_TAX_NEXT` at the bottom of `src/tax-data.js`, list anything not yet published in `pending`, build, and ship. The tools then offer a year switch; on January 1 they move to the new year on their own.
+
+**January (fold-in):** merge `TRPL_TAX_NEXT` into `TRPL_TAX`, set `TRPL_TAX_NEXT = null`, and finish the items below. Bump `taxYear`, `lastReviewed`, and `reviewDue`.
 
 - [ ] `standardDeduction` — single, MFJ, HOH, MFS
 - [ ] `additional65` — extra standard deduction for 65+/blind

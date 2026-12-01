@@ -7,6 +7,7 @@
   var h = GT.h, T = GT.T, ORG = GT.ORG, money = GT.money;
 
   GT.register('acknowledgments', {
+    yearSwitch: false,   // calendar-year or no tax figures; no tax-year switch
     staff: true,
     title: 'Gift acknowledgment letters',
     intro: 'For {{OrgBare}} staff. Choose the gift type, fill in the details, and download a letter that says what the IRS requires — and nothing it forbids. Publication 1771 rules are built in.',

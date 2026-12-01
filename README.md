@@ -90,6 +90,8 @@ Commit the `dist/` output — GitHub Pages serves it directly. Pages is configur
 
 All figures live in `src/tax-data.js`. The IRS publishes next year's inflation adjustments each October/November; the ACGA reviews annuity rates as needed; the §7520 rate changes monthly. A GitHub Action opens a review issue on **November 1** and **January 5** every year. Follow [docs/TAX-REVIEW.md](docs/TAX-REVIEW.md). Every tool prints the tax year and review date in its footer so a stale figure is visible to donors and staff alike.
 
+Once next year's figures are published, they go in `window.TRPL_TAX_NEXT` and every tool shows a **Planning for** year switch (it opens on the current year). On January 1 the past year disappears and the tools open on the new year automatically, using the visitor's own date — no deploy needed.
+
 ## Principles
 
 - **Not advice.** Every tool says so, plainly, and ends with questions to bring to the donor's own advisor.

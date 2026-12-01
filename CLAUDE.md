@@ -49,6 +49,14 @@ Commit `dist/` and the generated pages — GitHub Pages serves them as-is.
 
 **Goal:** by mid-January the tools reflect the new tax year's federal figures, the ND figures, current forms, and any law changes; `taxYear`, `lastReviewed`, and `reviewDue` are bumped; tests pass; version bumped; the review issue closed.
 
+**The rollover happens in two passes, because the tools can show two years at once.**
+
+- **Fall pass (November–December): add next year as a planning year.** As soon as the IRS publishes next year's figures, put *only the figures that change* in `window.TRPL_TAX_NEXT` at the bottom of `src/tax-data.js` (objects merge key by key over the current year; arrays and numbers replace). Set its `taxYear`, `lastReviewed`, `reviewDue`, `lawNote`, `sources`, and list in `pending` any block whose new-year figures aren't published yet (ND brackets, the state chart, state death taxes, ND forms), with a one-sentence `pendingNote`. Ship it right away: every tool then shows a **Planning for [this year | next year]** switch that opens on this year, so year-end donors see the right numbers and planners can look ahead. Tools with no year-dependent figures set `yearSwitch: false` in `GT.register`.
+- **January 1 needs no deploy.** The switch hides any tax year earlier than the visitor's calendar year, so on January 1 the old year disappears and the tools open on the new one by themselves.
+- **January pass (by mid-January): fold next year into the base.** Merge `TRPL_TAX_NEXT` into `TRPL_TAX` (so `TRPL_TAX` is complete for the new year), fill in anything that was `pending`, set `window.TRPL_TAX_NEXT = null`, then do Steps 2–6 below as usual. Recompute the test expectations (Step 4) against the new year.
+
+To preview a date, set `window.TRPL_GT_TODAY = 'YYYY-MM-DD'` before the bundle loads; `test/run.js` and `test/render.js` do this to check December and January behavior.
+
 ### Step 1 — Establish what changed
 
 Search, in this order, and read the primary source rather than a summary whenever possible:

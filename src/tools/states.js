@@ -14,14 +14,14 @@
     credit: { label: 'Credit instead of deduction', short: 'State credit', tone: 'highlight', desc: 'Turns charitable gifts into a state tax credit rather than a deduction.' }
   };
 
-  function count(kind) { var S = window.TRPL_TAX.stateCharitable; return Object.keys(S).filter(function (c) { return S[c].benefit === kind; }).length; }
+  function count(kind) { var S = T().stateCharitable; return Object.keys(S).filter(function (c) { return S[c].benefit === kind; }).length; }
   var WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
   function words(n) { return WORDS[n] || String(n); }
 
   GT.register('states', {
     title: 'What your state does with your gift',
     intro: 'Federal tax rules are the same everywhere; state rules are not. ' + words(count('none')).replace(/^./, function (c) { return c.toUpperCase(); }) + ' states have no income tax, ' + words(count('nodeduct')) + ' tax income but give nothing for charitable gifts, and a handful reward you even if you never itemize. Pick your state to see how a gift to {{org}} is treated where you live — and which giving method makes the most of it.',
-    disclaimerExtra: 'State rules summarized from published guidance as of ' + window.TRPL_TAX.stateCharitableAsOf + '; rates shown are the maximum state (or state plus city) benefit as a share of the gift, before federal effects. Legislatures change these every year. Your preparer has the final word on your state return.',
+    disclaimerExtra: function () { return 'State rules summarized from published guidance as of ' + T().stateCharitableAsOf + '; rates shown are the maximum state (or state plus city) benefit as a share of the gift, before federal effects. Legislatures change these every year. Your preparer has the final word on your state return.'; },
     render: function (root, GT, opts) {
       var t = T(), o = ORG(), S = t.stateCharitable;
       var codes = Object.keys(S).sort(function (a, b) { return S[a].name < S[b].name ? -1 : 1; });

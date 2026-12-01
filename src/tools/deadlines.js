@@ -17,6 +17,7 @@
   };
 
   GT.register('deadlines', {
+    yearSwitch: false,   // calendar-year or no tax figures; no tax-year switch
     title: 'When to give so it counts this year',
     intro: 'Year-end gifts count only if they are complete in time — and “complete” means something different for a check, a stock transfer, and an IRA distribution. Pick your gift type to see the rule and a start-by date.',
     disclaimerExtra: 'Lead times are practical estimates; custodians, brokers, and fund sponsors set their own cutoffs, which are usually published in early December.',

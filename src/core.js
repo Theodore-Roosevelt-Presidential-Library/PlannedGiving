@@ -102,9 +102,50 @@
   }
 
   /* ---------------------------------------------------------------------- */
-  /* Tax helpers (all figures come from window.TRPL_TAX)                     */
+  /* Tax years. window.TRPL_TAX is the current year; window.TRPL_TAX_NEXT    */
+  /* (optional) holds next year's changes and is laid over it. Years before  */
+  /* the visitor's calendar year are hidden, so on January 1 the old year    */
+  /* drops away and the tools open on the new one with no deploy.            */
   /* ---------------------------------------------------------------------- */
-  var T = function () { return window.TRPL_TAX; };
+  function isPlain(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+  function overlay(base, over) {
+    var out = {};
+    Object.keys(base).forEach(function (k) { out[k] = base[k]; });
+    Object.keys(over).forEach(function (k) { out[k] = isPlain(over[k]) && isPlain(base[k]) ? overlay(base[k], over[k]) : over[k]; });
+    return out;
+  }
+  /* The visitor's date. window.TRPL_GT_TODAY ('YYYY-MM-DD') lets tests and
+   * previews pretend it is another day. */
+  function today() {
+    var o = window.TRPL_GT_TODAY;
+    return o ? new Date(o + 'T12:00:00') : new Date();
+  }
+  var yearCache = null, chosenYear = null;
+  function allYears() {
+    var base = window.TRPL_TAX, next = window.TRPL_TAX_NEXT;
+    if (yearCache && yearCache.base === base && yearCache.next === next) return yearCache.list;
+    var list = [base];
+    if (next && next.taxYear > base.taxYear) list.push(overlay(base, next));
+    yearCache = { base: base, next: next, list: list };
+    return list;
+  }
+  /* Years a visitor may choose: this calendar year and later. If the data has
+   * fallen behind the calendar, fall back to the newest year on file. */
+  function yearChoices() {
+    var now = today().getFullYear(), list = allYears();
+    var open = list.filter(function (y) { return y.taxYear >= now; });
+    return open.length ? open : [list[list.length - 1]];
+  }
+  function defaultYear() { return yearChoices()[0].taxYear; }
+  function activeYear() {
+    var c = yearChoices();
+    if (chosenYear == null) {
+      try { var q = parseInt(new URLSearchParams(location.search).get('year'), 10); if (q) chosenYear = q; } catch (e) { }
+    }
+    for (var i = 0; i < c.length; i++) if (c[i].taxYear === chosenYear) return c[i];
+    return c[0];
+  }
+  var T = function () { return activeYear(); };
   var ORG = function () { return window.TRPL_ORG; };
 
   function marginalRate(taxable, status) {
@@ -272,10 +313,11 @@
   }
   function disclaimer(extra) {
     var o = ORG(), t = T();
+    if (typeof extra === 'function') extra = extra();
     return h('div.disclaimer', [
       h('p', { html: '<strong>' + o.name + ' is not a tax, legal, or financial advisor.</strong> This tool offers general education and rough estimates to help you ask better questions. It is not advice. Results depend on details this tool cannot know. Please consult your own attorney, accountant, or financial advisor before making a gift.' }),
       extra ? h('p', { html: extra }) : null,
-      h('p.fine', { html: 'Federal figures reflect tax year <strong>' + t.taxYear + '</strong> (last reviewed ' + t.lastReviewed + '). ' + t.lawNote + ' State and local taxes vary and are only partly reflected. ' + o.name + ' · ' + o.taxStatus + ' · EIN ' + o.ein + ' · <a href="' + o.urls.tools + '" target="_blank" rel="noopener">About these tools</a>' })
+      h('p.fine', { html: 'Federal figures reflect tax year <strong>' + t.taxYear + '</strong> (last reviewed ' + t.lastReviewed + '). ' + t.lawNote + ' State and local taxes vary and are only partly reflected.' + (isPending(t) ? ' ' + t.pendingNote : '') + ' ' + o.name + ' · ' + o.taxStatus + ' · EIN ' + o.ein + ' · <a href="' + o.urls.tools + '" target="_blank" rel="noopener">About these tools</a>' })
     ]);
   }
   function toolUrl(name) { var b = ORG().urls.toolBase || ORG().urls.tools; return b.replace(/\/?$/, '/') + name; }
@@ -289,6 +331,45 @@
     var href = o.urls.intentForm || ('mailto:' + o.contactEmail + '?subject=' + encodeURIComponent(brandify('I have included {{org}} in my plans')) + '&body=' + encodeURIComponent('Hello,\n\nI would like to let you know that I have included the ' + o.name + ' in my estate plans.\n\nName:\nPhone:\nBest way to reach me:\n\nThank you.'));
     return h('div.cta', [h('p', text || 'If you have already included {{org}} in your plans, please let us know so we can thank you and welcome you to the ' + o.legacySociety + '.'), linkBtn('Tell us about your gift', href, 'primary')]);
   }
+
+  /* ---------------------------------------------------------------------- */
+  /* Year switch                                                             */
+  /* ---------------------------------------------------------------------- */
+  function isPending(t) { return !!(t.pending && t.pending.length && t.taxYear > window.TRPL_TAX.taxYear && t.pendingNote); }
+  /* "Gifts made by December 31 count for <year>" — the calendar year. */
+  function yearNote(t) {
+    var now = today().getFullYear(), next = t.taxYear > now;
+    if (next) return 'You’re planning for <b>' + t.taxYear + '</b>. Gifts made on or before December 31 still count for ' + now + '.' + (isPending(t) ? ' ' + t.pendingNote : '');
+    return 'Gifts made by December 31 count for <b>' + t.taxYear + '</b>. Choose ' + (t.taxYear + 1) + ' to plan next year’s giving with next year’s figures.';
+  }
+  function yearBar() {
+    var c = yearChoices(); if (c.length < 2) return null;
+    var cur = T().taxYear;
+    var bar = h('div.yearbar', { role: 'group', 'aria-label': 'Tax year' }, [
+      h('span.yearbar-label', 'Planning for'),
+      h('div.yearbar-opts', c.map(function (y) {
+        return h('button.yearbar-btn' + (y.taxYear === cur ? '.on' : ''), { type: 'button', 'aria-pressed': y.taxYear === cur ? 'true' : 'false', on: { click: function () { setYear(y.taxYear); } } }, String(y.taxYear));
+      })),
+      h('p.yearbar-note', { html: yearNote(T()) })
+    ]);
+    return bar;
+  }
+  /* Switch every tool on the page to another tax year, keeping what the
+   * visitor has typed. */
+  function setYear(y) {
+    if (y === T().taxYear) return;
+    chosenYear = y;
+    var list = GT.mounted.slice(); GT.mounted.length = 0;
+    list.forEach(function (m) {
+      var def = GT.registry[m.name];
+      try { if (def && def.getState) GT.carry[m.name] = JSON.parse(JSON.stringify(def.getState())); } catch (e) { }
+      m.el.removeAttribute('data-trpl-mounted');
+      mount(m.name, m.el);
+    });
+    var first = list[0] && list[0].el.querySelector('.trpl-yearbar-btn.trpl-on');
+    if (first && first.focus) try { first.focus({ preventScroll: true }); } catch (e) { }
+  }
+  GT.carry = GT.carry || {};
 
   /* ---------------------------------------------------------------------- */
   /* Mounting                                                                */
@@ -326,6 +407,7 @@
     var head = h('div.head', [h('div.eyebrow', ORG().eyebrow || 'Giving Tools'), h('h2.h2', def.title), def.intro ? h('p.intro', { html: def.intro }) : null]);
     if (opts.hideHeader === 'true') head.style.display = 'none';
     root.appendChild(head);
+    if (def.yearSwitch !== false && opts.yearSwitch !== 'false') { var yb = yearBar(); if (yb) root.appendChild(yb); }
     var body = h('div.body');
     root.appendChild(body);
     try {
@@ -357,7 +439,7 @@
   /* Public helper surface used by the tools */
   Object.assign(GT, {
     h: h, brandify: brandify, append: append, clear: clear, num: num, money: money, pct: pct, clamp: clamp, interp: interp,
-    T: T, ORG: ORG, marginalRate: marginalRate, ltcgRate: ltcgRate, deductionRate: deductionRate, stdDeduction: stdDeduction,
+    T: T, ORG: ORG, today: today, yearChoices: yearChoices, defaultYear: defaultYear, setYear: setYear, marginalRate: marginalRate, ltcgRate: ltcgRate, deductionRate: deductionRate, stdDeduction: stdDeduction,
     seniorBonus: seniorBonus, saltAllowed: saltAllowed, charitableAfterFloor: charitableAfterFloor, nonItemizerDeduction: nonItemizerDeduction,
     lifeExpectancy: lifeExpectancy, pvAnnuity: pvAnnuity, spendDownFactor: spendDownFactor, spendDownSchedule: spendDownSchedule,
     field: field, moneyInput: moneyInput, numberInput: numberInput, percentInput: percentInput, select: select, radios: radios, checks: checks, checkbox: checkbox,

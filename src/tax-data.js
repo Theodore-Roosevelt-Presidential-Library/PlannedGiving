@@ -6,14 +6,22 @@
  *
  * ANNUAL REVIEW: see docs/TAX-REVIEW.md. The IRS publishes next year's
  * inflation adjustments in a Revenue Procedure each October/November.
- * Update the figures, bump `taxYear` and `lastReviewed`, rebuild, commit.
+ *
+ * TWO YEARS AT ONCE. `window.TRPL_TAX` is the full current tax year.
+ * `window.TRPL_TAX_NEXT` (bottom of this file) holds ONLY the figures that
+ * differ next year; core.js lays it over the current year. While both years
+ * are current or future, every tool shows a "Planning for" year switch that
+ * opens on the current year. From January 1 (by the visitor's own clock) the
+ * past year is hidden and the tools open on the new year automatically, with
+ * no deploy. During the January rollover, fold TRPL_TAX_NEXT into TRPL_TAX
+ * and set TRPL_TAX_NEXT = null; add the following year's block in the fall.
  *
  * Sources used for the 2026 figures are listed next to each block.
  * ========================================================================== */
 window.TRPL_TAX = {
   taxYear: 2026,
   lastReviewed: '2026-09-16',
-  reviewDue: '2026-12-01',           // when the next-year figures should be in
+  reviewDue: '2026-12-01',           // when the next-year figures should be in (2027 added below 2026-12-01)
   lawNote: 'Reflects federal law after the July 2025 One Big Beautiful Bill Act (OBBBA), as adjusted by IRS Rev. Proc. 2025-32 for tax year 2026.',
 
   /* --- Standard deduction (Rev. Proc. 2025-32) ---------------------------- */
@@ -56,8 +64,8 @@ window.TRPL_TAX = {
   /* --- Estate & gift (OBBBA made the higher exemption permanent) ---------- */
   estate: { exemption: 15000000, topRate: 0.40, annualExclusion: 19000 },
 
-  /* --- IRS §7520 rate (changes monthly; Rev. Rul. 2026-17) ---------------- */
-  sec7520: { rate: 0.054, month: 'September 2026', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/section-7520-interest-rates' },
+  /* --- IRS §7520 rate (changes monthly; Rev. Rul. 2026-24) ---------------- */
+  sec7520: { rate: 0.060, month: 'December 2026', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/section-7520-interest-rates' },
 
   /* --- ACGA suggested maximum single-life gift annuity rates -------------- */
   // Effective 2024-01-01, reconfirmed by ACGA 2025-11-07 for 2026.
@@ -204,7 +212,7 @@ window.TRPL_TAX = {
   sources: [
     'IRS Rev. Proc. 2025-32 (2026 inflation adjustments)',
     'Tax Foundation, 2026 Tax Brackets',
-    'IRS §7520 rate table; Rev. Rul. 2026-17',
+    'IRS §7520 rate table; Rev. Rul. 2026-24',
     'American Council on Gift Annuities, suggested maximum rates (reconfirmed 2025-11-07)',
     'IRS Publication 590-B, Uniform Lifetime Table',
     'Kiplinger / TurboTax summaries of OBBBA charitable-deduction changes',
@@ -212,3 +220,60 @@ window.TRPL_TAX = {
     'Arizona DOR Individual Income Tax Highlights (2025); Minnesota Schedule M1M; Colorado DR 0104AD; Montana DOR Qualified Endowment Credit'
   ]
 };
+
+/* ============================================================================
+ * NEXT TAX YEAR — 2027 (planning view)
+ * ----------------------------------------------------------------------------
+ * Only the figures that change. Anything not listed here is carried over from
+ * the 2026 data above (objects merge key by key; arrays and numbers replace).
+ * `pending` names the blocks whose 2027 figures are not published yet; the
+ * tools say so when a visitor is looking at 2027.
+ * Sources: IRS Rev. Proc. 2026-35 (Nov. 5, 2026; IR-2026-133); IRS Notice
+ * 2026-66 (QCD limits); I.R.C. § 164(b)(7) (SALT schedule); Rev. Rul. 2026-24
+ * (§7520, December 2026). Reviewed 2026-12-01.
+ * ========================================================================== */
+window.TRPL_TAX_NEXT = {
+  taxYear: 2027,
+  lastReviewed: '2026-12-01',
+  reviewDue: '2027-12-01',
+  lawNote: 'Reflects federal law after the July 2025 One Big Beautiful Bill Act (OBBBA), as adjusted by IRS Rev. Proc. 2026-35 for tax year 2027.',
+  // Shown when a visitor views 2027 while these are still 2026 figures.
+  pending: ['ndBrackets', 'stateCharitable', 'stateEstateTax', 'ndForms'],
+  pendingNote: 'North Dakota’s 2027 brackets and other states’ 2027 rules are not published yet, so state figures in the 2027 view use the latest (2026) rules.',
+
+  /* Rev. Proc. 2026-35 */
+  standardDeduction: { single: 16600, mfj: 33200, hoh: 24925, mfs: 16600 },
+  additional65: { single: 2100, hoh: 2100, mfj: 1700, mfs: 1700 },
+  // seniorBonus: $6,000 and its $75,000 / $150,000 phase-out are fixed by statute (not indexed); unchanged.
+  brackets: {
+    single: [[12800, .10], [52025, .12], [109125, .22], [208325, .24], [264550, .32], [661375, .35], [Infinity, .37]],
+    mfj:    [[25600, .10], [104050, .12], [218250, .22], [416650, .24], [529100, .32], [793650, .35], [Infinity, .37]],
+    hoh:    [[18250, .10], [69650, .12], [109100, .22], [208300, .24], [264550, .32], [661350, .35], [Infinity, .37]],
+    mfs:    [[12800, .10], [52025, .12], [109125, .22], [208325, .24], [264550, .32], [396825, .35], [Infinity, .37]]
+  },
+  ltcg: { single: [51050, 563200], mfj: [102100, 633600], hoh: [68350, 598400], mfs: [51050, 316800] },
+  // niit and charitable (non-itemizer $1,000/$2,000, 0.5% floor, 35% cap) are not indexed; unchanged.
+
+  /* I.R.C. § 164(b)(7): cap and threshold rise 1% a year for 2027–2029 */
+  salt: { cap: { single: 40804, mfj: 40804, hoh: 40804, mfs: 20402 }, phaseStart: { single: 510050, mfj: 510050, hoh: 510050, mfs: 255025 } },
+
+  /* IRS Notice 2026-66 */
+  qcd: { annualLimit: 114000, splitInterestLimit: 57000 },
+
+  /* Rev. Proc. 2026-35 */
+  estate: { exemption: 15480000, annualExclusion: 20000 },
+
+  /* Latest published §7520 rate (Rev. Rul. 2026-24); donors can override it */
+  sec7520: { rate: 0.060, month: 'December 2026' },
+
+  sources: [
+    'IRS Rev. Proc. 2026-35 (2027 inflation adjustments; IR-2026-133, Nov. 5, 2026)',
+    'IRS Notice 2026-66 (2027 QCD limits)',
+    'I.R.C. § 164(b)(7) (SALT cap schedule, 2025–2029)',
+    'IRS §7520 rate table; Rev. Rul. 2026-24',
+    'American Council on Gift Annuities, suggested maximum rates (effective 2024-01-01; unchanged as of 2026-12-01)',
+    'IRS Publication 590-B, Uniform Lifetime Table',
+    'U.S. Charitable Gift Trust, State and Local Tax Treatment of Charitable Contributions (Jan 2026) — 2027 edition pending'
+  ]
+};
+
