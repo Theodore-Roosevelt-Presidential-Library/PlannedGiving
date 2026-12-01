@@ -4,6 +4,7 @@
   var h = GT.h, ORG = GT.ORG, money = GT.money;
 
   GT.register('matching', {
+    yearSwitch: false,   // calendar-year or no tax figures; no tax-year switch
     title: 'Double your gift with an employer match',
     intro: 'Thousands of employers match their employees’ charitable gifts — some 2:1 or more, and many include retirees and spouses. See what your gift could become and how to claim the match.',
     disclaimer: true,

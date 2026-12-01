@@ -20,6 +20,7 @@ Several tools on one page: either load each tool's script (the shared runtime is
 | `data-theme="dark"` | Dark palette for dark page sections. |
 | `data-accent="#1B4532"` | Override the accent color. |
 | `data-hide-header="true"` | Hide the tool's own title and intro (when the page already has a heading). |
+| `data-year-switch="false"` | Hide the **Planning for** tax-year switch (shown only when next year's figures are loaded). Add `?year=2027` to the page URL to open on a given year. |
 | `data-compact="true"` | Tighter padding. |
 | `data-tool-base="/support/tools/"` | Base URL for links between tools (default `https://www.trlibrary.com/support/tools/`). Links are `base + tool name`. Use a relative value on the Pages site. |
 | `data-glossary="off"` | Turn off the glossary tooltips (dotted-underline terms that open a plain-language definition and “where to find it” guidance). Definitions live in `src/glossary.js`. |

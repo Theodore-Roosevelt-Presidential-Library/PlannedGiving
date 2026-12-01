@@ -5,6 +5,7 @@
   var h = GT.h, ORG = GT.ORG;
 
   GT.register('intent', {
+    yearSwitch: false,   // calendar-year or no tax figures; no tax-year switch
     share: false,
     title: 'Tell us about your legacy gift',
     intro: 'Have you included {{org}} in your will, trust, or as a beneficiary of an account? Letting us know lets us thank you, make sure we understand your wishes, and welcome you to the ' + window.TRPL_ORG.legacySociety + '. Any details you share stay confidential and are never binding.',

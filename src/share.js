@@ -22,6 +22,9 @@
         else out[key] = v;
       });
     } catch (e) { }
+    /* After a year switch, keep what the visitor had entered. */
+    var c = GT.carry && GT.carry[name];
+    if (c) { Object.keys(c).forEach(function (k) { if (k in defaults) out[k] = c[k]; }); delete GT.carry[name]; }
     return out;
   }
   function applyState(ctl, s) {
@@ -33,6 +36,7 @@
   function shareUrl(name, s) {
     var q = new URLSearchParams();
     Object.keys(s).forEach(function (k) { var v = s[k]; if (v == null || v === '' || typeof v === 'function') return; q.set(name + '.' + k, Array.isArray(v) ? v.join(',') : typeof v === 'boolean' ? (v ? '1' : '0') : String(v)); });
+    if (GT.T().taxYear !== GT.defaultYear()) q.set('year', String(GT.T().taxYear));
     return location.origin + location.pathname + '?' + q.toString();
   }
   function shareButton(name, getState) { return copyButton(function () { return shareUrl(name, getState()); }, 'Copy link to this scenario'); }

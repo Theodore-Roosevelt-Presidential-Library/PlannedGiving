@@ -53,6 +53,48 @@ const server = http.createServer((req, res) => {
   const css = await page.$$eval('#trpl-gt-css', els => els.length);
   console.log((n2 === 2 && css === 1 && !errors.length ? 'PASS ' : 'FAIL ') + 'two bundles on one page (' + n2 + ' mounted, ' + css + ' stylesheet)');
   if (n2 !== 2 || css !== 1) failed++;
+  // tax-year switch: December shows both years; switching re-renders every
+  // tool on the page with next year's figures and keeps what was typed
+  {
+    const tax = fs.readFileSync(path.join(ROOT, 'src/tax-data.js'), 'utf8');
+    const cur = +(tax.match(/taxYear:\s*(\d{4})/) || [])[1];
+    const hasNext = /window\.TRPL_TAX_NEXT\s*=\s*\{/.test(tax);
+    if (hasNext) {
+      const yctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+      await yctx.addInitScript(d => { window.TRPL_GT_TODAY = d; }, cur + '-12-01');
+      const yp = await yctx.newPage(); errors.length = 0;
+      yp.on('pageerror', e => errors.push('pageerror: ' + e.message));
+      await yp.setContent('<div data-trpl-tool="qcd"></div><div data-trpl-tool="deadlines"></div><script src="http://localhost:8089/dist/all.js"></script>', { waitUntil: 'networkidle' });
+      await yp.waitForTimeout(300);
+      const bars = await yp.$$eval('.trpl-yearbar', els => els.length);
+      const before = await yp.$eval('.trpl-gt[data-tool="qcd"] .trpl-yearbar-btn.trpl-on', e => e.textContent);
+      await yp.fill('.trpl-gt[data-tool="qcd"] .trpl-money input', '');
+      const giftInput = (await yp.$$('.trpl-gt[data-tool="qcd"] .trpl-money input'))[1];
+      await giftInput.fill('150000'); await giftInput.dispatchEvent('input');
+      await yp.click('.trpl-gt[data-tool="qcd"] .trpl-yearbar-btn:not(.trpl-on)');
+      await yp.waitForTimeout(300);
+      const after = await yp.$eval('.trpl-gt[data-tool="qcd"] .trpl-yearbar-btn.trpl-on', e => e.textContent);
+      const text = await yp.$eval('.trpl-gt[data-tool="qcd"]', e => e.innerText);
+      const kept = await yp.$$eval('.trpl-gt[data-tool="qcd"] .trpl-money input', els => els[1].value);
+      const ok1 = bars === 1 && before === String(cur) && after === String(cur + 1) && text.includes('tax year ' + (cur + 1)) && /150,000/.test(kept) && !errors.length;
+      await yp.screenshot({ path: path.join(__dirname, 'screenshots', 'yearswitch-december.png'), fullPage: true });
+      console.log((ok1 ? 'PASS ' : 'FAIL ') + 'year switch in December (bars ' + bars + ', ' + before + ' → ' + after + ', input kept: ' + kept + ')' + (errors.length ? ' ' + errors.join(' | ') : ''));
+      if (!ok1) failed++;
+      await yctx.close();
+      // January 1: no switch, new year in the footer
+      const jctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+      await jctx.addInitScript(d => { window.TRPL_GT_TODAY = d; }, (cur + 1) + '-01-01');
+      const jp = await jctx.newPage();
+      await jp.goto('http://localhost:8089/support/tools/qcd/embed.html', { waitUntil: 'networkidle' });
+      await jp.waitForTimeout(300);
+      const jbars = await jp.$$eval('.trpl-yearbar', els => els.length);
+      const jtext = await jp.evaluate(() => document.body.innerText);
+      const ok2 = jbars === 0 && jtext.includes('tax year ' + (cur + 1));
+      console.log((ok2 ? 'PASS ' : 'FAIL ') + 'January 1: past year gone, tools open on ' + (cur + 1));
+      if (!ok2) failed++;
+      await jctx.close();
+    }
+  }
   await browser.close(); server.close();
   process.exit(failed ? 1 : 0);
 })();

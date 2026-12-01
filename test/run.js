@@ -7,6 +7,9 @@ ctx.window.document = ctx.document;
 vm.createContext(ctx);
 for (const f of ['tax-data.js', 'config.js', 'core.js', 'share.js']) vm.runInContext(fs.readFileSync(path.join(ROOT, 'src', f), 'utf8').replace('"__CSS__"', '""').replace(/__VERSION__/g, 'test'), ctx);
 const GT = ctx.window.TRPLGivingTools, T = ctx.window.TRPL_TAX;
+// The hand-computed checks below use the current-year figures (TRPL_TAX), so
+// pin the clock inside that year; the year-switch checks move it on purpose.
+ctx.window.TRPL_GT_TODAY = T.taxYear + '-06-15';
 
 let fails = 0;
 function eq(name, got, want, tol) {
@@ -17,7 +20,7 @@ function eq(name, got, want, tol) {
 }
 
 // --- tax-data sanity -------------------------------------------------------
-eq('tax year is current or next', T.taxYear >= new Date().getFullYear() ? 1 : 0, 1, 0);
+eq('tax data is current or next year', Math.max(T.taxYear, (ctx.window.TRPL_TAX_NEXT || {}).taxYear || 0) >= new Date().getFullYear() ? 1 : 0, 1, 0);
 eq('review date within 15 months', (Date.now() - Date.parse(T.lastReviewed)) / 864e5 < 456 ? 1 : 0, 1, 0);
 eq('MFJ standard deduction is 2x single', T.standardDeduction.mfj, T.standardDeduction.single * 2, 0);
 eq('QCD split-interest limit is nested in annual limit', T.qcd.splitInterestLimit < T.qcd.annualLimit ? 1 : 0, 1, 0);
@@ -130,6 +133,48 @@ eq('PV annuity 7,000 @5.4% x 12y', GT.pvAnnuity(7000, 0.054, 12), 7000 * (1 - Ma
   const b = T.ndBrackets.mfj; let tax = 0, lo = 0; for (const [hi, r] of b) { if (150000 > lo) tax += (Math.min(150000, hi) - lo) * r; lo = hi; if (150000 <= hi) break; }
   eq('ND tax on 150k MFJ ≈ 1,310', tax, 1310.4, 0.01);
   eq('40% credit exceeds federal 15% de minimis → deduction reduced', c.rate > T.stateCreditRule.deMinimis ? 1 : 0, 1, 0);
+}
+
+// --- Tax-year switch ----------------------------------------------------------
+{
+  const W = ctx.window, N = W.TRPL_TAX_NEXT;
+  if (N) {
+    const nextYear = N.taxYear;
+    // December of the current tax year: both years offered, current year first
+    W.TRPL_GT_TODAY = T.taxYear + '-12-01';
+    const dec = GT.yearChoices().map(y => y.taxYear);
+    eq('December: two years offered', dec.length, 2, 0);
+    eq('December: opens on the current tax year', GT.T().taxYear, T.taxYear, 0);
+    eq('December: default year is the current year', GT.defaultYear(), T.taxYear, 0);
+    GT.setYear(nextYear);
+    eq('switching to next year changes the figures', GT.T().qcd.annualLimit, N.qcd.annualLimit, 0);
+    const Y = GT.T();
+    eq('next year: MFJ standard deduction is 2x single', Y.standardDeduction.mfj, Y.standardDeduction.single * 2, 0);
+    eq('next year: QCD split-interest limit nested in annual', Y.qcd.splitInterestLimit < Y.qcd.annualLimit ? 1 : 0, 1, 0);
+    eq('next year: brackets rise', ['single', 'mfj', 'hoh', 'mfs'].every(st => Y.brackets[st].every((b, i, a) => i === 0 || b[0] > a[i - 1][0])) ? 1 : 0, 1, 0);
+    eq('next year: unchanged blocks carry over (ND credit)', Y.ndCredit.rate, T.ndCredit.rate, 0);
+    eq('next year: partial objects merge (QCD RMD age kept)', Y.qcd.rmdAge, T.qcd.rmdAge, 0);
+    eq('next year: SALT floor kept while cap changes', Y.salt.floor.mfj, T.salt.floor.mfj, 0);
+    eq('next year: senior bonus still applies', GT.seniorBonus('mfj', 2, 100000), 12000, 0);
+    eq('current-year data untouched by the overlay', W.TRPL_TAX.qcd.annualLimit, 111000, 0);
+    GT.setYear(T.taxYear);
+    eq('switching back restores current year', GT.T().taxYear, T.taxYear, 0);
+    // January 1 of the next year: the past year disappears
+    W.TRPL_GT_TODAY = nextYear + '-01-01';
+    eq('January: one year offered', GT.yearChoices().length, 1, 0);
+    eq('January: opens on the new year', GT.T().taxYear, nextYear, 0);
+    eq('January: new figures in effect', GT.T().estate.exemption, N.estate.exemption, 0);
+    // 2027 hand checks (Rev. Proc. 2026-35)
+    eq('2027 marginal rate MFJ 210k = 22%', GT.marginalRate(210000, 'mfj'), 0.22, 0);
+    eq('2027 marginal rate MFJ 220k = 24%', GT.marginalRate(220000, 'mfj'), 0.24, 0);
+    eq('2027 LTCG single 51k = 0%', GT.ltcgRate(51000, 'single'), 0, 0);
+    eq('2027 std deduction MFJ both 65+', GT.stdDeduction('mfj', 2), 33200 + 2 * 1700, 0);
+    eq('2027 SALT cap applies', GT.saltAllowed(60000, 'mfj', 300000), 40804, 0);
+    // Data behind the calendar: fall back to the newest year on file
+    W.TRPL_GT_TODAY = (nextYear + 2) + '-03-01';
+    eq('stale data: newest year still shown', GT.T().taxYear, nextYear, 0);
+    W.TRPL_GT_TODAY = T.taxYear + '-06-15';
+  }
 }
 
 console.log(fails ? `\n${fails} check(s) failed` : '\nAll checks passed');

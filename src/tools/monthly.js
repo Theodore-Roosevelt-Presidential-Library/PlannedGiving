@@ -7,7 +7,7 @@
   GT.register('monthly', {
     title: 'Small monthly gifts, big yearly impact',
     intro: 'Monthly giving spreads your support across the year and gives {{org}} a steady base to plan on. Slide to see what your gift adds up to.',
-    disclaimerExtra: 'Monthly gifts are charged to your card or bank account on the same day each month and can be changed or cancelled at any time. Cash gifts to {{org}} qualify for the ' + money(T().charitable.nonItemizer.single) + ' / ' + money(T().charitable.nonItemizer.mfj) + ' non-itemizer deduction in ' + T().taxYear + '.',
+    disclaimerExtra: function () { return 'Monthly gifts are charged to your card or bank account on the same day each month and can be changed or cancelled at any time. Cash gifts to {{org}} qualify for the ' + money(T().charitable.nonItemizer.single) + ' / ' + money(T().charitable.nonItemizer.mfj) + ' non-itemizer deduction in ' + T().taxYear + '.'; },
     render: function (root) {
       var o = ORG(), t = T();
       var s = GT.state('monthly', { amt: 25 }); this.getState = function () { return s; };

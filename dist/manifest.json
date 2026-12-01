@@ -1,109 +1,109 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "taxYear": "2026",
-  "built": "2026-11-23T14:30:52.051Z",
+  "built": "2026-12-01T15:07:48.348Z",
   "tools": [
     {
       "name": "acknowledgments",
       "title": "Gift Acknowledgment Letters (staff)",
       "file": "dist/acknowledgments.js",
-      "bytes": 124171
+      "bytes": 134572
     },
     {
       "name": "beneficiary",
       "title": "Beneficiary Designation Guide",
       "file": "dist/beneficiary.js",
-      "bytes": 119218
+      "bytes": 129539
     },
     {
       "name": "bequest",
       "title": "Bequest Language Builder",
       "file": "dist/bequest.js",
-      "bytes": 121441
+      "bytes": 131762
     },
     {
       "name": "bunching",
       "title": "Bunching & Standard Deduction Comparison",
       "file": "dist/bunching.js",
-      "bytes": 119944
+      "bytes": 130265
     },
     {
       "name": "daf",
       "title": "Donor-Advised Fund Grant Guide",
       "file": "dist/daf.js",
-      "bytes": 120715
+      "bytes": 131036
     },
     {
       "name": "deadlines",
       "title": "Year-End Giving Deadlines",
       "file": "dist/deadlines.js",
-      "bytes": 120742
+      "bytes": 131143
     },
     {
       "name": "endowment",
       "title": "Endowment Sizing Calculator",
       "file": "dist/endowment.js",
-      "bytes": 125221
+      "bytes": 135542
     },
     {
       "name": "estate",
       "title": "Estate Tax & Charitable Bequest Estimator",
       "file": "dist/estate.js",
-      "bytes": 119568
+      "bytes": 129889
     },
     {
       "name": "intent",
       "title": "Letter of Intent (legacy society)",
       "file": "dist/intent.js",
-      "bytes": 116343
+      "bytes": 126744
     },
     {
       "name": "lifeincome",
       "title": "Life-Income Gift Illustrator",
       "file": "dist/lifeincome.js",
-      "bytes": 125405
+      "bytes": 135726
     },
     {
       "name": "matching",
       "title": "Employer Matching Gift Impact",
       "file": "dist/matching.js",
-      "bytes": 117203
+      "bytes": 127604
     },
     {
       "name": "monthly",
       "title": "Monthly Giving Calculator",
       "file": "dist/monthly.js",
-      "bytes": 115250
+      "bytes": 125595
     },
     {
       "name": "navigator",
       "title": "Giving Navigator",
       "file": "dist/navigator.js",
-      "bytes": 129424
+      "bytes": 139745
     },
     {
       "name": "ndcredit",
       "title": "North Dakota Charitable Giving Tax Credit",
       "file": "dist/ndcredit.js",
-      "bytes": 135513
+      "bytes": 145834
     },
     {
       "name": "qcd",
       "title": "IRA Qualified Charitable Distribution Calculator",
       "file": "dist/qcd.js",
-      "bytes": 124292
+      "bytes": 134613
     },
     {
       "name": "states",
       "title": "State-by-State Charitable Tax Benefits",
       "file": "dist/states.js",
-      "bytes": 124154
+      "bytes": 134475
     },
     {
       "name": "stock",
       "title": "Appreciated Stock Gift Calculator",
       "file": "dist/stock.js",
-      "bytes": 127122
+      "bytes": 137443
     }
   ]
 }
